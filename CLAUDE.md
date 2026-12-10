@@ -38,7 +38,7 @@ Things to preserve:
 - **Date-only columns** (`date_listed`, `follow_up_date`, `due_date`) are `@db.Date`. A client extension returns them as `'YYYY-MM-DD'` strings, which date inputs and due-date logic rely on. Write them with `toDate()`.
 - **Timestamps** are `timestamptz` and serialise as ISO strings.
 - **Search** must be case-insensitive (`mode: 'insensitive'`); SQLite's `LIKE` was.
-- **Deleting a user** sets their references to NULL (`onDelete: SetNull`). Deleting a business cascades to everything under it.
+- **Deleting a user** sets their references to NULL (`onDelete: SetNull`). Deleting a business cascades to everything under it, and `DELETE /api/businesses/:id` then removes the deleted attachments' files from `UPLOAD_DIR` (Delete on the business page, bulk Delete on the list).
 
 **Data model.** `businesses` is the central entity. Per-business one-to-one tables (`business_case`, `growth_plan`, `working_capital`, `valuation`) have a `UNIQUE business_id`. Their GET/PATCH routes back the tabs on `app/pages/businesses/[id].vue`. One-to-many: `risk_checklist`, `interactions`, `attachments`, and `next_steps`, which uses `parent_id` for subtasks and `status` of `pending`/`done`/`skipped`. Everything cascades on business delete, except `forms.business_id`, which is set to NULL. A company's **documents** are its business-level attachments (no `interaction_id` or `form_submission_id`): PDF, CSV, XLSX and XLS only (`DOCUMENT_EXTENSIONS`), uploaded on create (`/businesses/new`) or from the Documents tab (`/api/businesses/[id]/documents`).
 

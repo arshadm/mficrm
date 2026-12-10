@@ -52,6 +52,29 @@ async function exportCsv() {
   window.open(`/api/businesses/export/csv?${q}`, '_blank')
 }
 
+const showBulkDelete = ref(false)
+const bulkDeleting = ref(false)
+const bulkDeleteError = ref('')
+async function bulkDelete() {
+  bulkDeleting.value = true
+  bulkDeleteError.value = ''
+  const ids = Array.from(selectedIds.value)
+  // One at a time, so a failure says which one and the rest still go
+  const failed: number[] = []
+  for (const id of ids) {
+    try {
+      await $fetch(`/api/businesses/${id}`, { method: 'DELETE' })
+      selectedIds.value.delete(id)
+    } catch {
+      failed.push(id)
+    }
+  }
+  bulkDeleting.value = false
+  await businessesStore.fetchBusinesses()
+  if (failed.length) bulkDeleteError.value = `${failed.length} could not be deleted. Try again.`
+  else showBulkDelete.value = false
+}
+
 async function bulkArchive() {
   const ids = Array.from(selectedIds.value)
   await Promise.all(ids.map(id => $fetch(`/api/businesses/${id}`, { method: 'PATCH', body: { is_archived: true } })))
@@ -121,8 +144,30 @@ async function bulkArchive() {
         <Icon name="lucide:archive" class="h-4 w-4" />
         Archive
       </Button>
+      <Button variant="outline" size="sm" class="text-destructive hover:text-destructive" data-test="bulk-delete" @click="bulkDeleteError = ''; showBulkDelete = true">
+        <Icon name="lucide:trash-2" class="h-4 w-4" />
+        Delete
+      </Button>
       <Button variant="ghost" size="sm" @click="selectedIds.clear()">Cancel</Button>
     </div>
+
+    <Modal :open="showBulkDelete" title="Delete businesses" size="sm" @close="showBulkDelete = false">
+      <div class="p-6 space-y-3 text-sm">
+        <p>Delete <strong>{{ selectedIds.size }} {{ selectedIds.size === 1 ? 'business' : 'businesses' }}</strong> permanently?</p>
+        <p class="text-muted-foreground">
+          Their documents, timelines, next steps, notes, chats and form links go too. This can't be undone.
+          To keep them but take them off the pipeline, archive them instead.
+        </p>
+        <p v-if="bulkDeleteError" class="text-destructive">{{ bulkDeleteError }}</p>
+        <div class="flex justify-end gap-2 pt-2">
+          <Button variant="outline" size="sm" :disabled="bulkDeleting" @click="showBulkDelete = false">Cancel</Button>
+          <Button variant="destructive" size="sm" :disabled="bulkDeleting || !selectedIds.size" data-test="confirm-bulk-delete" @click="bulkDelete">
+            <Icon v-if="bulkDeleting" name="lucide:loader-2" class="h-4 w-4 animate-spin" />
+            Delete
+          </Button>
+        </div>
+      </div>
+    </Modal>
 
     <!-- Table -->
     <Card class="overflow-hidden">

@@ -190,6 +190,24 @@ async function handleArchive() {
   await router.push('/businesses')
 }
 
+// Deleting removes the company for good (unlike Archive): its documents, timeline, notes, chats and form links too
+const showDelete = ref(false)
+const deleting = ref(false)
+const deleteError = ref('')
+async function handleDelete() {
+  deleting.value = true
+  deleteError.value = ''
+  try {
+    await $fetch(`/api/businesses/${id.value}`, { method: 'DELETE' })
+    showDelete.value = false
+    await router.push('/businesses')
+  } catch (err: any) {
+    deleteError.value = err?.data?.message || err?.message || 'Could not delete the business'
+  } finally {
+    deleting.value = false
+  }
+}
+
 async function exportPdf() {
   window.open(`/api/businesses/${id.value}/export/pdf`, '_blank')
 }
@@ -241,10 +259,32 @@ const unresolvedRisks = computed(() => risks.value.filter(r => !r.is_resolved).l
             <Icon name="lucide:archive" class="h-4 w-4" />
             <span class="hidden sm:inline">Archive</span>
           </Button>
+          <Button variant="outline" size="sm" class="text-destructive hover:text-destructive" title="Delete this business permanently" data-test="delete-business" @click="showDelete = true">
+            <Icon name="lucide:trash-2" class="h-4 w-4" />
+            <span class="hidden sm:inline">Delete</span>
+          </Button>
         </div>
       </div>
       <StageProgress :stage="business.stage" />
     </div>
+
+    <Modal :open="showDelete" title="Delete business" size="sm" @close="showDelete = false">
+      <div class="p-6 space-y-3 text-sm">
+        <p>Delete <strong>{{ business.name }}</strong> permanently?</p>
+        <p class="text-muted-foreground">
+          Its documents, timeline, next steps, notes, chats and form links go too. This can't be undone.
+          To keep the record but take it off the pipeline, archive it or set the stage to Rejected instead.
+        </p>
+        <p v-if="deleteError" class="text-destructive">{{ deleteError }}</p>
+        <div class="flex justify-end gap-2 pt-2">
+          <Button variant="outline" size="sm" :disabled="deleting" @click="showDelete = false">Cancel</Button>
+          <Button variant="destructive" size="sm" :disabled="deleting" data-test="confirm-delete-business" @click="handleDelete">
+            <Icon v-if="deleting" name="lucide:loader-2" class="h-4 w-4 animate-spin" />
+            Delete
+          </Button>
+        </div>
+      </div>
+    </Modal>
 
     <!-- Tabs -->
     <div class="flex-1 overflow-y-auto">
