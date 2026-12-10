@@ -69,8 +69,10 @@ async function init() {
   }
 
   // A bulk import in progress takes over the popup
+  // An import in progress takes over the popup; a finished one is a dismissable summary above this page's listings
   const bulk = await send('bulkState')
-  if (bulk.running || bulk.finishedAt) return watchProgress()
+  if (bulk.running) return watchProgress()
+  if (bulk.finishedAt) showLastRun(bulk)
 
   let info = null
   try {
@@ -208,18 +210,33 @@ async function showBulk(site) {
 // ---------------------------------------------------------------------------------------------------------------
 // Progress
 
+function counts(s) {
+  return `${s.created} added · ${s.updated} updated · ${s.unchanged} unchanged · ${s.failed} failed`
+}
+
+/** The last bulk import's result, until dismissed */
+function showLastRun(s) {
+  const box = $('last-run')
+  box.className = `msg ${s.failed || s.stopped ? 'warn' : 'ok'}`
+  box.innerHTML = `<div class="row"><span style="flex:1"><b>Last import ${s.stopped ? 'stopped' : 'finished'}:</b> ${esc(counts(s))}</span><a id="last-run-dismiss">Dismiss</a></div>`
+    + (s.errors.length ? `<ul>${s.errors.map(e => `<li>${esc(e)}</li>`).join('')}</ul>` : '')
+  show(box)
+  $('last-run-dismiss').onclick = async () => {
+    await send('bulkClear')
+    show(box, false)
+  }
+}
+
 async function watchProgress() {
   show('progress')
   $('p-stop').onclick = () => send('bulkStop')
-  $('p-clear').onclick = async () => {
-    await send('bulkClear')
-    window.location.reload()
-  }
+  // Back to this page's listings; the result stays as a summary at the top until dismissed
+  $('p-clear').onclick = () => window.location.reload()
   const render = (s) => {
     $('p-bar').max = Math.max(1, s.total)
     $('p-bar').value = s.done
     $('p-title').textContent = s.running ? `Importing ${Math.min(s.done + (s.pausedUntil ? 0 : 1), s.total)} of ${s.total}…` : s.stopped ? 'Import stopped' : 'Import finished'
-    $('p-counts').textContent = `${s.created} added · ${s.updated} updated · ${s.unchanged} unchanged · ${s.failed} failed`
+    $('p-counts').textContent = counts(s)
     const paused = s.running && s.pausedUntil && s.pausedUntil > Date.now()
     $('p-current').textContent = paused
       ? `${s.pauseLabel || 'Pausing'}: next listing in ${Math.ceil((s.pausedUntil - Date.now()) / 1000)} s`
