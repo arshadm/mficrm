@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- AcquireDesk listing importer: the CRM's trending-up mark on cornflowerblue, with a "+" badge (add to CRM) -->
+  <rect width="128" height="128" rx="28" fill="#6495ED"/>
+  <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="10">
+    <path d="M70 30h28v28"/>
+    <path d="M98 30L60 68L38 46L14 70"/>
+  </g>
+  <circle cx="92" cy="92" r="26" fill="#fff"/>
+  <g stroke="#6495ED" stroke-linecap="round" stroke-width="8">
+    <path d="M92 79v26"/>
+    <path d="M79 92h26"/>
+  </g>
+</svg>

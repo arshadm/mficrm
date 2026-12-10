@@ -5,13 +5,18 @@ page at once.
 
 ## Install
 
-1. Open `chrome://extensions`, turn on **Developer mode**.
-2. **Load unpacked** → choose this `extension/` folder.
+1. Build it: `npm run extension:build` (from the repo root). This writes `extension/dist/`: just the files Chrome
+   loads, checked against the manifest. Add `-- --zip` for a zip too (`extension/acquiredesk-extension-<version>.zip`).
+2. Open `chrome://extensions`, turn on **Developer mode**, then **Load unpacked** → choose `extension/dist`.
 3. Pin the AcquireDesk icon. Open its **Settings** if your CRM isn't `https://crm.mfitrading.co.uk` (for local
    development use `http://localhost:3000`), then **Test connection**.
 4. Sign in to the CRM in the same Chrome profile. The extension uses that session; there's no API key.
 
-After pulling changes, press the reload icon on the extension's card in `chrome://extensions`.
+After pulling changes, run `npm run extension:build` again and press the reload icon on the extension's card in
+`chrome://extensions`. (Loading `extension/` itself also works, which is handy while editing: no build step.)
+
+The icon's sources are `icons/icon.svg` (48 and 128 px, with the "+" badge) and `icons/icon-small.svg` (16 and 32 px).
+Re-render the PNGs after editing them, e.g. `magick -background none -density 600 icons/icon.svg -resize 128x128 icons/icon-128.png`.
 
 ## Use
 

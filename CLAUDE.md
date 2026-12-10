@@ -16,6 +16,7 @@ npm run dev            # dev server on http://localhost:3000 (default login admi
 npm run db:studio      # browse the database
 npm run build          # production build → .output/
 node .output/server/index.mjs   # run production build
+npm run extension:build         # Chrome extension → extension/dist/ (Load unpacked); add -- --zip for a zip
 ```
 
 There is no test suite, linter script, or typecheck script configured. `typescript.strict` is `false` in `nuxt.config.ts`.
