@@ -165,6 +165,9 @@ export const STAGE_ORDER: BusinessStage[] = [
   'offer_made', 'offer_accepted', 'offer_rejected'
 ]
 
+/** The pipeline board's lanes (and its cards' Change Status list): Rejected last, out of the way */
+export const PIPELINE_STAGE_ORDER: BusinessStage[] = [...STAGE_ORDER.filter(s => s !== 'rejected'), 'rejected']
+
 export type NextStepStatus = 'pending' | 'done' | 'skipped'
 
 export interface NextStep {

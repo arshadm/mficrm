@@ -20,12 +20,14 @@ export const useBusinessesStore = defineStore('businesses', () => {
     sort_dir: 'desc',
   })
 
-  async function fetchBusinesses() {
+  /** The businesses matching the list page's filters; `{ unfiltered: true }` for all of them (the pipeline board) */
+  async function fetchBusinesses(opts: { unfiltered?: boolean } = {}) {
     loading.value = true
     error.value = null
     try {
+      const source = opts.unfiltered ? { sort_by: filters.value.sort_by, sort_dir: filters.value.sort_dir } : filters.value
       const params = Object.fromEntries(
-        Object.entries(filters.value).filter(([, v]) => v !== '')
+        Object.entries(source).filter(([, v]) => v !== '')
       )
       businesses.value = await requestFetch<Business[]>('/api/businesses', { query: params })
     } catch (e: unknown) {

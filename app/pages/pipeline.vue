@@ -1,13 +1,57 @@
 <script setup lang="ts">
 import draggable from 'vuedraggable'
 import type { Business, BusinessStage, NextStep } from '~/shared/types'
-import { STAGE_LABELS, STAGE_ORDER } from '~/shared/types'
+import { CATEGORY_LABELS, PIPELINE_STAGE_ORDER, STAGE_LABELS } from '~/shared/types'
 
 const businessesStore = useBusinessesStore()
 const { formatMoney, formatDate, isOverdue } = useFormatting()
 const { getKanbanDotClass, getStatus } = useNextStepStatus()
 
-await businessesStore.fetchBusinesses()
+// The whole board, whatever the Businesses list is filtered to; the filters below apply on top
+await businessesStore.fetchBusinesses({ unfiltered: true })
+
+// Filters, kept in the URL (?q=&category=&min=&max=) so a reload or a shared link keeps them
+const route = useRoute()
+const router = useRouter()
+const filters = reactive({
+  q: String(route.query.q ?? ''),
+  category: String(route.query.category ?? ''),
+  min: String(route.query.min ?? ''),
+  max: String(route.query.max ?? ''),
+})
+watch(filters, () => {
+  const query = Object.fromEntries(Object.entries(filters).filter(([, v]) => v.trim() !== ''))
+  router.replace({ query })
+})
+const categoryOptions = Object.entries(CATEGORY_LABELS).map(([value, label]) => ({ value, label }))
+const filtering = computed(() => Object.values(filters).some(v => v.trim() !== ''))
+function clearFilters() {
+  Object.assign(filters, { q: '', category: '', min: '', max: '' })
+}
+
+/** "250000", "$250,000", "250k", "1.5m" → number; blank or unreadable → null */
+function parsePrice(text: string): number | null {
+  const m = /^\$?\s*([\d,]*\.?\d+)\s*([km])?$/i.exec(text.trim())
+  if (!m) return null
+  return Number(m[1]!.replace(/,/g, '')) * ({ k: 1e3, m: 1e6 }[m[2]?.toLowerCase() as 'k' | 'm'] ?? 1)
+}
+const minPrice = computed(() => parsePrice(filters.min))
+const maxPrice = computed(() => parsePrice(filters.max))
+const priceError = computed(() =>
+  (filters.min.trim() && minPrice.value == null) || (filters.max.trim() && maxPrice.value == null)
+    ? 'Use a number, e.g. 250000, 250k or 1.5m'
+    : minPrice.value != null && maxPrice.value != null && minPrice.value > maxPrice.value ? 'Min is above max' : '')
+
+function matches(b: Business) {
+  const q = filters.q.trim().toLowerCase()
+  if (q && ![b.name, b.description, b.platform, b.listing_url].some(v => v?.toLowerCase().includes(q))) return false
+  if (filters.category && b.category !== filters.category) return false
+  // A price filter leaves out businesses with no asking price
+  if (minPrice.value != null && (b.asking_price == null || b.asking_price < minPrice.value)) return false
+  if (maxPrice.value != null && (b.asking_price == null || b.asking_price > maxPrice.value)) return false
+  return true
+}
+const visible = computed(() => businessesStore.businesses.filter(matches))
 
 // Load active next steps for all businesses
 const nextStepsMap = ref<Record<number, NextStep | null>>({})
@@ -29,10 +73,10 @@ async function loadNextSteps() {
 loadNextSteps()
 
 const columns = computed(() => {
-  return STAGE_ORDER.map(stage => ({
+  return PIPELINE_STAGE_ORDER.map(stage => ({
     stage,
     label: STAGE_LABELS[stage],
-    businesses: businessesStore.businesses.filter(b => b.stage === stage),
+    businesses: visible.value.filter(b => b.stage === stage),
   }))
 })
 
@@ -75,7 +119,9 @@ const stageHeaderColors: Record<BusinessStage, string> = {
       <div class="flex items-center justify-between">
         <div>
           <h1 class="text-2xl font-bold">Pipeline</h1>
-          <p class="text-muted-foreground">Drag cards to update stages</p>
+          <p class="text-muted-foreground">
+            Drag cards to update stages<template v-if="filtering"> · showing {{ visible.length }} of {{ businessesStore.businesses.length }}</template>
+          </p>
         </div>
         <NuxtLink to="/businesses/new">
           <Button>
@@ -83,6 +129,27 @@ const stageHeaderColors: Record<BusinessStage, string> = {
             Add Business
           </Button>
         </NuxtLink>
+      </div>
+
+      <!-- Filters -->
+      <div class="mt-4 flex flex-wrap items-center gap-2" data-test="pipeline-filters">
+        <div class="relative w-full sm:w-64">
+          <Icon name="lucide:search" class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+          <Input v-model="filters.q" placeholder="Search name, description, URL…" class="pl-9" aria-label="Search" data-test="pipeline-search" />
+        </div>
+        <div class="w-44">
+          <Select v-model="filters.category" :options="categoryOptions" placeholder="All categories" aria-label="Category" data-test="pipeline-category" />
+        </div>
+        <div class="flex items-center gap-1.5">
+          <div class="w-32"><Input v-model="filters.min" placeholder="Min price" aria-label="Minimum asking price" data-test="pipeline-min" /></div>
+          <span class="text-muted-foreground">–</span>
+          <div class="w-32"><Input v-model="filters.max" placeholder="Max price" aria-label="Maximum asking price" data-test="pipeline-max" /></div>
+        </div>
+        <Button v-if="filtering" variant="ghost" size="sm" data-test="pipeline-clear" @click="clearFilters">
+          <Icon name="lucide:x" class="h-3.5 w-3.5" />
+          Clear
+        </Button>
+        <span v-if="priceError" class="text-xs text-destructive">{{ priceError }}</span>
       </div>
     </div>
 
@@ -153,6 +220,7 @@ const stageHeaderColors: Record<BusinessStage, string> = {
                   <BusinessCardMenu
                     :business-id="element.id"
                     :business-name="element.name"
+                    :stage="element.stage"
                     :active-step="nextStepsMap[element.id] || null"
                     @updated="loadNextSteps"
                     @deleted="(id: number) => delete nextStepsMap[id]"
