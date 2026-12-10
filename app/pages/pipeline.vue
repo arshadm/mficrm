@@ -2,6 +2,7 @@
 import draggable from 'vuedraggable'
 import type { Business, BusinessStage, NextStep } from '~/shared/types'
 import { CATEGORY_LABELS, PIPELINE_STAGE_ORDER, STAGE_LABELS } from '~/shared/types'
+import { LISTING_SOURCES, listingKey } from '~/shared/listingImport'
 
 const businessesStore = useBusinessesStore()
 const { formatMoney, formatDate, isOverdue } = useFormatting()
@@ -51,6 +52,18 @@ function matches(b: Business) {
   if (maxPrice.value != null && (b.asking_price == null || b.asking_price > maxPrice.value)) return false
   return true
 }
+/** The card's quick link to its listing: only http(s) URLs (the field is free text), labelled by marketplace */
+function listingLink(b: Business): { href: string, title: string } | null {
+  const url = b.listing_url?.trim()
+  if (!url || !/^https?:\/\//i.test(url)) return null
+  const key = listingKey(url)
+  let where = key ? LISTING_SOURCES[key.source].label : ''
+  if (!where) {
+    try { where = new URL(url).hostname.replace(/^www\./, '') } catch { return null }
+  }
+  return { href: url, title: `Open on ${where}` }
+}
+
 const visible = computed(() => businessesStore.businesses.filter(matches))
 
 // Load active next steps for all businesses
@@ -175,9 +188,23 @@ const stageHeaderColors: Record<BusinessStage, string> = {
             @change="(e: { added?: { element: Business } }) => onDrop(e, col.stage as BusinessStage)"
           >
             <template #item="{ element }">
-              <div class="bg-card rounded-md border shadow-sm hover:shadow-md transition-shadow">
+              <div class="relative bg-card rounded-md border shadow-sm hover:shadow-md transition-shadow">
+                <!-- Outside the card's link (links can't nest), pinned to its top-right corner -->
+                <a
+                  v-if="listingLink(element)"
+                  :href="listingLink(element)!.href"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  :title="listingLink(element)!.title"
+                  :aria-label="listingLink(element)!.title"
+                  class="absolute top-2.5 right-2 p-1 rounded text-muted-foreground hover:text-primary hover:bg-muted transition-colors"
+                  data-test="card-listing-link"
+                  @click.stop
+                >
+                  <Icon name="lucide:external-link" class="h-3.5 w-3.5" />
+                </a>
                 <NuxtLink :to="`/businesses/${element.id}`" class="block p-3">
-                  <div class="flex items-start justify-between gap-2 mb-2">
+                  <div :class="['flex items-start justify-between gap-2 mb-2', listingLink(element) && 'pr-6']">
                     <p class="font-medium text-sm leading-tight">{{ element.name }}</p>
                     <CategoryBadge :category="element.category" />
                   </div>

@@ -162,9 +162,21 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick))
         class="flex items-center gap-2 px-3 py-2 text-sm hover:bg-muted transition-colors border-t"
         @click="open = false"
       >
-        <Icon name="lucide:external-link" class="h-4 w-4" />
+        <Icon name="lucide:arrow-right" class="h-4 w-4" />
         Open Business
       </NuxtLink>
+
+      <a
+        :href="`/businesses/${businessId}`"
+        target="_blank"
+        rel="noopener"
+        class="flex items-center gap-2 px-3 py-2 text-sm hover:bg-muted transition-colors"
+        data-test="card-open-new-tab"
+        @click="open = false"
+      >
+        <Icon name="lucide:square-arrow-out-up-right" class="h-4 w-4" />
+        Open in New Tab
+      </a>
 
       <button
         class="w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-muted transition-colors text-left text-destructive border-t"
