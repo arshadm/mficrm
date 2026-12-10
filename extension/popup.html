@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>AcquireDesk</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body class="popup">
+  <header>
+    <img src="icons/icon-32.png" alt="">
+    <strong>AcquireDesk</strong>
+    <span id="conn" class="badge">…</span>
+  </header>
+
+  <main>
+    <div id="signin" class="msg warn hidden"></div>
+
+    <!-- A listing page -->
+    <section id="listing" class="card hidden">
+      <div class="muted small" id="l-source"></div>
+      <h2 id="l-name"></h2>
+      <div class="figures">
+        <div><span>Asking</span><b id="l-price">—</b></div>
+        <div><span>TTM revenue</span><b id="l-rev">—</b></div>
+        <div><span>TTM profit</span><b id="l-profit">—</b></div>
+      </div>
+      <div class="small muted" id="l-extra"></div>
+      <div id="l-existing" class="small hidden"></div>
+      <div class="row" id="l-stage-row">
+        <label for="l-stage">Stage</label>
+        <select id="l-stage"></select>
+      </div>
+      <div class="row">
+        <label for="l-ai">Fill missing fields with AI</label>
+        <input type="checkbox" id="l-ai">
+      </div>
+      <button id="l-import" class="primary">Add to CRM</button>
+      <div id="l-result" class="hidden"></div>
+    </section>
+
+    <!-- A search, watchlist or marketplace page -->
+    <section id="bulk" class="card hidden">
+      <h2 id="b-title">Listings on this page</h2>
+      <div class="small muted" id="b-summary"></div>
+      <div class="row small">
+        <a id="b-all">Select new</a><a id="b-none">Select none</a>
+        <span class="muted" style="flex:1;text-align:right" id="b-count"></span>
+      </div>
+      <div class="list" id="b-list"></div>
+      <div class="row">
+        <label for="b-stage">Stage for new companies</label>
+        <select id="b-stage"></select>
+      </div>
+      <div class="row">
+        <label for="b-ai">Fill missing fields with AI</label>
+        <input type="checkbox" id="b-ai">
+      </div>
+      <button id="b-start" class="primary">Import selected</button>
+      <div class="small muted" id="b-note"></div>
+    </section>
+
+    <!-- A bulk import in progress (or just finished) -->
+    <section id="progress" class="card hidden">
+      <h2 id="p-title">Importing…</h2>
+      <progress id="p-bar" value="0" max="1"></progress>
+      <div class="small" id="p-counts"></div>
+      <div class="small muted" id="p-current"></div>
+      <div id="p-errors" class="msg err small hidden"></div>
+      <div class="row">
+        <button id="p-stop">Stop</button>
+        <button id="p-clear" class="hidden">Done</button>
+      </div>
+      <div class="small muted">You can close this popup; the import carries on.</div>
+    </section>
+
+    <section id="idle" class="muted hidden">
+      Open a listing on <a href="https://flippa.com/search" target="_blank">Flippa</a> or
+      <a href="https://empireflippers.com/marketplace/" target="_blank">Empire Flippers</a> to add it to the CRM, or a
+      search, watchlist or marketplace page to import several at once.
+    </section>
+
+    <div id="error" class="msg err hidden"></div>
+  </main>
+
+  <footer>
+    <a id="open-crm">Open CRM</a>
+    <a id="open-options">Settings</a>
+  </footer>
+  <script src="stages.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "AcquireDesk Listing Importer",
+  "short_name": "AcquireDesk",
+  "version": "1.0.0",
+  "description": "Send Flippa and Empire Flippers listings to your AcquireDesk CRM, one at a time or a whole search page.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "AcquireDesk",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_page": "options.html",
+  "permissions": ["storage", "tabs", "scripting"],
+  "host_permissions": [
+    "https://flippa.com/*",
+    "https://www.flippa.com/*",
+    "https://empireflippers.com/*",
+    "https://www.empireflippers.com/*",
+    "https://api.empireflippers.com/*",
+    "https://crm.mfitrading.co.uk/*",
+    "http://localhost:3000/*"
+  ],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://flippa.com/*", "https://www.flippa.com/*"],
+      "js": ["content/common.js", "content/flippa.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://empireflippers.com/*", "https://www.empireflippers.com/*"],
+      "js": ["content/common.js", "content/empireflippers.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

@@ -102,7 +102,7 @@ export function buildDocuments(files: DocumentFile[]): LoadedDocuments {
     } else {
       let text: string
       try {
-        text = ext === '.csv' ? data.toString('utf8') : excelToText(data)
+        text = ext === '.csv' || ext === '.txt' ? data.toString('utf8') : excelToText(data)
       } catch {
         result.skipped.push({ name, reason: 'could not be read as a spreadsheet' })
         continue

@@ -15,8 +15,9 @@ const INLINE_TYPES = new Set([
 /** Types that are never accepted, because a browser would run them as active content. */
 const BLOCKED_EXTENSIONS = new Set(['.html', '.htm', '.xhtml', '.svg', '.svgz', '.xml', '.js', '.mjs', '.php', '.exe', '.bat', '.cmd', '.sh'])
 
-/** Company documents (mficrm-b6g.2): listing exports and P&L accounts */
-export const DOCUMENT_EXTENSIONS = ['.pdf', '.csv', '.xlsx', '.xls']
+/** Company documents (mficrm-b6g.2): listing exports and P&L accounts, plus listing text the browser extension
+ * captures (.txt, mficrm-a79; the upload pickers don't offer it) */
+export const DOCUMENT_EXTENSIONS = ['.pdf', '.csv', '.xlsx', '.xls', '.txt']
 
 export function uploadDir(): string {
   return resolve(process.env.UPLOAD_DIR || './uploads')
