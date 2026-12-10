@@ -8,7 +8,8 @@ interface Props {
 }
 
 const props = defineProps<Props>()
-const emit = defineEmits<{ updated: [] }>()
+const emit = defineEmits<{ updated: [], deleted: [id: number] }>()
+const businessesStore = useBusinessesStore()
 
 const open = ref(false)
 const showSetStep = ref(false)
@@ -38,18 +39,31 @@ async function handleCreate() {
   }
 }
 
-// Close on outside click
-onMounted(() => {
-  document.addEventListener('click', (e) => {
-    if (menuRef.value && !menuRef.value.contains(e.target as Node)) {
-      open.value = false
-    }
-  })
-})
+// Deleting removes the company for good (unlike Archive), as on the business page
+const showDelete = ref(false)
+const deleting = ref(false)
+const deleteError = ref('')
+async function handleDelete() {
+  deleting.value = true
+  deleteError.value = ''
+  try {
+    // The store drops the business from its list, so the card leaves the board
+    await businessesStore.deleteBusiness(props.businessId)
+    showDelete.value = false
+    emit('deleted', props.businessId)
+  } catch (e: unknown) {
+    deleteError.value = (e as { data?: { message?: string } })?.data?.message || 'Could not delete the business'
+  } finally {
+    deleting.value = false
+  }
+}
 
-onUnmounted(() => {
-  document.removeEventListener('click', () => {})
-})
+// Close on outside click
+function onDocumentClick(e: MouseEvent) {
+  if (menuRef.value && !menuRef.value.contains(e.target as Node)) open.value = false
+}
+onMounted(() => document.addEventListener('click', onDocumentClick))
+onUnmounted(() => document.removeEventListener('click', onDocumentClick))
 </script>
 
 <template>
@@ -93,7 +107,34 @@ onUnmounted(() => {
         <Icon name="lucide:external-link" class="h-4 w-4" />
         Open Business
       </NuxtLink>
+
+      <button
+        class="w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-muted transition-colors text-left text-destructive border-t"
+        data-test="card-delete-business"
+        @click="deleteError = ''; showDelete = true; open = false"
+      >
+        <Icon name="lucide:trash-2" class="h-4 w-4" />
+        Delete Business
+      </button>
     </div>
+
+    <Modal :open="showDelete" title="Delete business" size="sm" @close="showDelete = false">
+      <div class="p-6 space-y-3 text-sm">
+        <p>Delete <strong>{{ businessName }}</strong> permanently?</p>
+        <p class="text-muted-foreground">
+          Its documents, timeline, next steps, notes, chats and form links go too. This can't be undone.
+          To keep the record but take it off the pipeline, archive it or move it to Rejected instead.
+        </p>
+        <p v-if="deleteError" class="text-destructive">{{ deleteError }}</p>
+        <div class="flex justify-end gap-2 pt-2">
+          <Button variant="outline" size="sm" :disabled="deleting" @click="showDelete = false">Cancel</Button>
+          <Button variant="destructive" size="sm" :disabled="deleting" data-test="card-confirm-delete" @click="handleDelete">
+            <Icon v-if="deleting" name="lucide:loader-2" class="h-4 w-4 animate-spin" />
+            Delete
+          </Button>
+        </div>
+      </div>
+    </Modal>
 
     <!-- Quick set-step form modal -->
     <Modal :open="showSetStep" title="Set Next Step" @close="showSetStep = false">

@@ -155,6 +155,7 @@ const stageHeaderColors: Record<BusinessStage, string> = {
                     :business-name="element.name"
                     :active-step="nextStepsMap[element.id] || null"
                     @updated="loadNextSteps"
+                    @deleted="(id: number) => delete nextStepsMap[id]"
                   />
                 </div>
               </div>
