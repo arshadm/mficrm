@@ -45,6 +45,15 @@
         <input type="number" id="delayMinSec" min="2" max="120" style="width:64px"> –
         <input type="number" id="delayMaxSec" min="2" max="300" style="width:64px">
       </div>
+      <div class="row">
+        <label for="batchSize">Batch size<br><span class="small muted">A longer break after this many listings (0 for none). Applies to both sites.</span></label>
+        <input type="number" id="batchSize" min="0" max="500" style="width:64px">
+      </div>
+      <div class="row">
+        <label>Break between batches (seconds)</label>
+        <input type="number" id="batchPauseMinSec" min="0" max="3600" style="width:64px"> –
+        <input type="number" id="batchPauseMaxSec" min="0" max="3600" style="width:64px">
+      </div>
     </div>
 
     <div class="row">

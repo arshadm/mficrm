@@ -1,6 +1,6 @@
 /* global STAGES */
 const $ = id => document.getElementById(id)
-const DEFAULTS = { crmUrl: 'https://crm.mfitrading.co.uk', stage: 'initial_interest', aiFill: false, delayMinSec: 5, delayMaxSec: 10 }
+const DEFAULTS = { crmUrl: 'https://crm.mfitrading.co.uk', stage: 'initial_interest', aiFill: false, delayMinSec: 5, delayMaxSec: 10, batchSize: 10, batchPauseMinSec: 60, batchPauseMaxSec: 120 }
 
 function normalise(url) {
   const u = new URL(url.trim())
@@ -23,6 +23,9 @@ async function load() {
   $('aiFill').checked = s.aiFill
   $('delayMinSec').value = s.delayMinSec
   $('delayMaxSec').value = s.delayMaxSec
+  $('batchSize').value = s.batchSize
+  $('batchPauseMinSec').value = s.batchPauseMinSec
+  $('batchPauseMaxSec').value = s.batchPauseMaxSec
 }
 
 async function save() {
@@ -40,7 +43,15 @@ async function save() {
   }
   const min = Math.max(2, Number($('delayMinSec').value) || DEFAULTS.delayMinSec)
   const max = Math.max(min, Number($('delayMaxSec').value) || DEFAULTS.delayMaxSec)
-  await chrome.storage.sync.set({ crmUrl, stage: $('stage').value, aiFill: $('aiFill').checked, delayMinSec: min, delayMaxSec: max })
+  const num = (id, fallback) => { const n = Number($(id).value); return Number.isFinite(n) && $(id).value !== '' ? Math.max(0, Math.round(n)) : fallback }
+  const batchSize = num('batchSize', DEFAULTS.batchSize)
+  const pauseMin = num('batchPauseMinSec', DEFAULTS.batchPauseMinSec)
+  const pauseMax = Math.max(pauseMin, num('batchPauseMaxSec', DEFAULTS.batchPauseMaxSec))
+  await chrome.storage.sync.set({
+    crmUrl, stage: $('stage').value, aiFill: $('aiFill').checked, delayMinSec: min, delayMaxSec: max,
+    batchSize, batchPauseMinSec: pauseMin, batchPauseMaxSec: pauseMax,
+  })
+  $('batchPauseMaxSec').value = pauseMax
   $('crmUrl').value = crmUrl
   $('saved').textContent = 'Saved.'
   return true

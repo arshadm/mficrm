@@ -9,6 +9,10 @@ const DEFAULTS = {
   // Pause between listings in a bulk Flippa import, so it reads like someone browsing
   delayMinSec: 5,
   delayMaxSec: 10,
+  // …and a longer break after every batch, on both sites
+  batchSize: 10,
+  batchPauseMinSec: 60,
+  batchPauseMaxSec: 120,
 }
 
 async function settings() {
@@ -226,14 +230,36 @@ async function runBulk(items) {
       const s = await bulkState()
       await setBulk({ done: s.done + 1 })
     }
-    if (i < items.length - 1 && !stopRequested && siteOf(item.url) === 'flippa') {
-      const ms = 1000 * (opts.delayMinSec + Math.random() * Math.max(0, opts.delayMaxSec - opts.delayMinSec))
-      await sleep(ms)
-    } else if (i < items.length - 1) {
+    if (i === items.length - 1 || stopRequested) break
+    const endOfBatch = opts.batchSize > 0 && (i + 1) % opts.batchSize === 0
+    if (endOfBatch) {
+      await pause(between(opts.batchPauseMinSec, opts.batchPauseMaxSec), 'Pausing between batches')
+    } else if (siteOf(item.url) === 'flippa') {
+      await pause(between(opts.delayMinSec, opts.delayMaxSec))
+    } else {
       await sleep(800)
     }
   }
   await setBulk({ running: false, current: null, queue: null, finishedAt: Date.now(), stopped: stopRequested })
+}
+
+/** Seconds, random between min and max */
+function between(min, max) {
+  return min + Math.random() * Math.max(0, max - min)
+}
+
+/**
+ * Waits, ending early on Stop. Long waits show a countdown in the popup; the state writes also keep Chrome from
+ * stopping the worker, which it does after 30 s without extension activity.
+ */
+async function pause(seconds, label = null) {
+  const until = Date.now() + seconds * 1000
+  if (label) await setBulk({ pausedUntil: until, pauseLabel: label })
+  while (!stopRequested && Date.now() < until) {
+    await sleep(Math.min(5000, until - Date.now()))
+    if (label) await setBulk({ pausedUntil: until })
+  }
+  if (label) await setBulk({ pausedUntil: null, pauseLabel: null })
 }
 
 function waitForLoad(tabId, timeoutMs = 45_000) {

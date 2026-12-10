@@ -20,8 +20,9 @@ After pulling changes, press the reload icon on the extension's card in `chrome:
   becomes **Update from listing**, which records any price or revenue/profit change on the company's timeline.
 - **A search, watchlist or marketplace page**: the popup lists every listing on the page and marks the ones already in
   the CRM. Pick the ones you want, then **Import**. Flippa listings open one at a time in a background tab (5–10 s
-  apart by default, adjustable in Settings) so the page is read with your premium sign-in. Empire Flippers listings
-  come from EF's public listings API. You can close the popup while it runs. It stops after 3 failures in a row
+  apart by default) so the page is read with your premium sign-in. Empire Flippers listings come from EF's public
+  listings API. On both sites there's a longer break after every batch (10 listings, then 1–2 minutes, by default;
+  the popup counts it down). The delays, batch size and break are in Settings. You can close the popup while it runs. It stops after 3 failures in a row
   (for example a Flippa sign-in or bot check).
 - **Fill missing fields with AI**: the CRM asks Claude to read the listing text for anything the page didn't state
   clearly, such as revenue that's only in the description. It counts towards the CRM's 60 AI requests an hour.

@@ -170,6 +170,8 @@ async function showBulk(site) {
   $('b-note').textContent = site === 'flippa'
     ? 'Each Flippa listing opens in a background tab while it is read, a few seconds apart, using your Flippa sign-in.'
     : 'Empire Flippers listings are read from their public listings API.'
+  const { batchSize = 10, batchPauseMinSec = 60, batchPauseMaxSec = 120 } = await chrome.storage.sync.get(['batchSize', 'batchPauseMinSec', 'batchPauseMaxSec'])
+  if (batchSize > 0) $('b-note').textContent += ` After every ${batchSize}, it pauses ${batchPauseMinSec === batchPauseMaxSec ? batchPauseMinSec : `${batchPauseMinSec}–${batchPauseMaxSec}`} s.`
 
   $('b-list').innerHTML = items.map((i, n) => `
     <label>
@@ -216,18 +218,24 @@ async function watchProgress() {
   const render = (s) => {
     $('p-bar').max = Math.max(1, s.total)
     $('p-bar').value = s.done
-    $('p-title').textContent = s.running ? `Importing ${s.done + 1 > s.total ? s.total : s.done + 1} of ${s.total}…` : s.stopped ? 'Import stopped' : 'Import finished'
+    $('p-title').textContent = s.running ? `Importing ${Math.min(s.done + (s.pausedUntil ? 0 : 1), s.total)} of ${s.total}…` : s.stopped ? 'Import stopped' : 'Import finished'
     $('p-counts').textContent = `${s.created} added · ${s.updated} updated · ${s.unchanged} unchanged · ${s.failed} failed`
-    $('p-current').textContent = s.running && s.current ? s.current : ''
+    const paused = s.running && s.pausedUntil && s.pausedUntil > Date.now()
+    $('p-current').textContent = paused
+      ? `${s.pauseLabel || 'Pausing'}: next listing in ${Math.ceil((s.pausedUntil - Date.now()) / 1000)} s`
+      : s.running && s.current ? s.current : ''
     $('p-errors').innerHTML = s.errors.length ? `<ul>${s.errors.map(e => `<li>${esc(e)}</li>`).join('')}</ul>` : ''
     show('p-errors', s.errors.length > 0)
     show('p-stop', s.running)
     show('p-clear', !s.running)
   }
-  render(await send('bulkState'))
+  let last = await send('bulkState')
+  render(last)
   chrome.storage.session.onChanged.addListener((changes) => {
-    if (changes.bulk?.newValue) render(changes.bulk.newValue)
+    if (changes.bulk?.newValue) render(last = changes.bulk.newValue)
   })
+  // Tick the pause countdown between state updates
+  setInterval(() => { if (last.pausedUntil) render(last) }, 1000)
 }
 
 init().catch(err => error(err.message))
