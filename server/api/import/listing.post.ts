@@ -127,7 +127,7 @@ export default defineEventHandler(async (event) => {
         data: {
           name: d.name,
           category: fields.category,
-          stage: d.stage ?? 'initial_interest',
+          stage: d.stage ?? 'imported',
           description: fields.description,
           listing_url: key.canonical,
           asking_price: fields.asking_price,

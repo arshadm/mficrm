@@ -6,7 +6,7 @@ interface Props { stage: BusinessStage }
 defineProps<Props>()
 
 const stages: BusinessStage[] = [
-  'initial_interest', 'qualified', 'seller_engaged',
+  'imported', 'initial_interest', 'qualified', 'seller_engaged',
   'offer_made', 'offer_accepted'
 ]
 

@@ -9,7 +9,7 @@ const businessesStore = useBusinessesStore()
 const form = reactive({
   name: '',
   category: '' as BusinessCategory,
-  stage: 'initial_interest' as BusinessStage,
+  stage: 'imported' as BusinessStage,
   description: '',
   listing_url: '',
   asking_price: null as number | null,

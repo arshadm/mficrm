@@ -106,6 +106,7 @@ async function onDrop(event: { added?: { element: Business } }, toStage: Busines
 }
 
 const stageColors: Record<BusinessStage, string> = {
+  imported: 'border-slate-300 dark:border-slate-500/40 bg-slate-50/50 dark:bg-slate-500/10',
   initial_interest: 'border-indigo-300 dark:border-indigo-500/40 bg-indigo-50/50 dark:bg-indigo-500/10',
   qualified: 'border-blue-300 dark:border-blue-500/40 bg-blue-50/50 dark:bg-blue-500/10',
   rejected: 'border-red-300 dark:border-red-500/40 bg-red-50/50 dark:bg-red-500/10',
@@ -116,6 +117,7 @@ const stageColors: Record<BusinessStage, string> = {
 }
 
 const stageHeaderColors: Record<BusinessStage, string> = {
+  imported: 'text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-500/15',
   initial_interest: 'text-indigo-700 dark:text-indigo-300 bg-indigo-100 dark:bg-indigo-500/15',
   qualified: 'text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-500/15',
   rejected: 'text-red-700 dark:text-red-300 bg-red-100 dark:bg-red-500/15',

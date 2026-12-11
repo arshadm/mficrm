@@ -3,7 +3,7 @@
 
 const DEFAULTS = {
   crmUrl: 'https://crm.mfitrading.co.uk',
-  stage: 'initial_interest',
+  stage: 'imported',
   aiFill: false,
   updateExisting: true,
   // Pause between listings in a bulk Flippa import, so it reads like someone browsing

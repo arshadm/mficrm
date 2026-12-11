@@ -1,6 +1,6 @@
 /* global STAGES */
 const $ = id => document.getElementById(id)
-const DEFAULTS = { crmUrl: 'https://crm.mfitrading.co.uk', stage: 'initial_interest', aiFill: false, delayMinSec: 5, delayMaxSec: 10, batchSize: 10, batchPauseMinSec: 60, batchPauseMaxSec: 120 }
+const DEFAULTS = { crmUrl: 'https://crm.mfitrading.co.uk', stage: 'imported', aiFill: false, delayMinSec: 5, delayMaxSec: 10, batchSize: 10, batchPauseMinSec: 60, batchPauseMaxSec: 120 }
 
 function normalise(url) {
   const u = new URL(url.trim())

@@ -39,7 +39,7 @@ function error(msg) {
 // ---------------------------------------------------------------------------------------------------------------
 
 async function init() {
-  settings = await chrome.storage.sync.get({ crmUrl: 'https://crm.mfitrading.co.uk', stage: 'initial_interest', aiFill: false })
+  settings = await chrome.storage.sync.get({ crmUrl: 'https://crm.mfitrading.co.uk', stage: 'imported', aiFill: false })
   settings.crmUrl = settings.crmUrl.replace(/\/+$/, '')
   $('open-crm').onclick = () => openTab(crmLink('/'))
   $('open-options').onclick = () => { chrome.runtime.openOptionsPage(); window.close() }

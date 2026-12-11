@@ -42,7 +42,7 @@ model Business {
   id                   Int       @id @default(autoincrement())
   name                 String
   category             String
-  stage                String    @default("initial_interest")
+  stage                String    @default("imported")
   description          String?
   listing_url          String?
   asking_price         Float?

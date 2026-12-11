@@ -6,7 +6,7 @@ export const BusinessCategoryEnum = z.enum([
 ])
 
 export const BusinessStageEnum = z.enum([
-  'initial_interest', 'qualified', 'rejected', 'seller_engaged',
+  'imported', 'initial_interest', 'qualified', 'rejected', 'seller_engaged',
   'offer_made', 'offer_accepted', 'offer_rejected'
 ])
 
@@ -19,7 +19,7 @@ export const InteractionTypeEnum = z.enum([
 export const CreateBusinessSchema = z.object({
   name: z.string().min(1, 'Name is required').max(255),
   category: BusinessCategoryEnum,
-  stage: BusinessStageEnum.default('initial_interest'),
+  stage: BusinessStageEnum.default('imported'),
   description: z.string().optional().nullable(),
   listing_url: z.string().url().optional().nullable().or(z.literal('')),
   asking_price: z.number().positive().optional().nullable(),

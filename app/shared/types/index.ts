@@ -3,7 +3,7 @@ export type BusinessCategory =
   | 'ecommerce' | 'agency' | 'marketplace' | 'newsletter' | 'other'
 
 export type BusinessStage =
-  | 'initial_interest' | 'qualified' | 'rejected' | 'seller_engaged'
+  | 'imported' | 'initial_interest' | 'qualified' | 'rejected' | 'seller_engaged'
   | 'offer_made' | 'offer_accepted' | 'offer_rejected'
 
 export type InteractionType =
@@ -128,6 +128,7 @@ export interface Attachment {
 }
 
 export const STAGE_LABELS: Record<BusinessStage, string> = {
+  imported: 'Imported',
   initial_interest: 'Initial Interest',
   qualified: 'Qualified',
   rejected: 'Rejected',
@@ -138,6 +139,7 @@ export const STAGE_LABELS: Record<BusinessStage, string> = {
 }
 
 export const STAGE_COLORS: Record<BusinessStage, string> = {
+  imported: 'bg-slate-100 dark:bg-slate-500/15 text-slate-800 dark:text-slate-300',
   initial_interest: 'bg-indigo-100 dark:bg-indigo-500/15 text-indigo-800 dark:text-indigo-300',
   qualified: 'bg-blue-100 dark:bg-blue-500/15 text-blue-800 dark:text-blue-300',
   rejected: 'bg-red-100 dark:bg-red-500/15 text-red-800 dark:text-red-300',
@@ -161,7 +163,7 @@ export const CATEGORY_LABELS: Record<BusinessCategory, string> = {
 }
 
 export const STAGE_ORDER: BusinessStage[] = [
-  'initial_interest', 'qualified', 'rejected', 'seller_engaged',
+  'imported', 'initial_interest', 'qualified', 'rejected', 'seller_engaged',
   'offer_made', 'offer_accepted', 'offer_rejected'
 ]
 
